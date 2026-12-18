@@ -68,7 +68,7 @@
     "license": "Código abierto con licencia MIT"
   },
   "landing": {
-    "nav": { "open": "Abrir el IDE", "source": "Código" },
+    "nav": { "open": "Abrir el IDE", "source": "Código", "templates": "Plantillas", "label": "Secciones" },
     "eyebrow": "IDE abierto para Latinoamérica",
     "title": "Tu primer contrato en Stellar empieza con un clic",
     "lead": "Escribe, compila y despliega desde el navegador, en español o portugués. Pensado para quien nunca ha tocado una blockchain y para quien da el taller.",

@@ -28,6 +28,17 @@ html {
   background: var(--color-ink);
 }
 
+/* Los enlaces a secciones de la landing no deben quedar tapados por la cabecera fija (h-16). */
+html {
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--color-ink);
   color: var(--color-snow);
