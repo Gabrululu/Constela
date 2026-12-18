@@ -4,7 +4,7 @@
 
 IDE aberto no navegador para aprender a construir na Stellar, em espanhol e português. Feito para iniciantes e para quem dá workshops na América Latina.
 
-> Built on Stellar. Este é um software independente, não afiliado, patrocinado nem endossado pela Stellar Development Foundation.
+> Built on Stellar. By Stellar Ambassador Program.
 
 **Experimente em [constela-ide.vercel.app](https://constela-ide.vercel.app).**
 

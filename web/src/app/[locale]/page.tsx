@@ -1,4 +1,6 @@
-import { ArrowRight, FlaskConical, Laptop, Puzzle } from "lucide-react";
+import type { Metadata } from "next";
+import { ArrowRight, FileCode2, FileText, FlaskConical, GitBranch, Laptop, Puzzle } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { use } from "react";
@@ -7,19 +9,29 @@ import { LocaleSwitch } from "@/components/locale-switch";
 import { SiteFooter } from "@/components/site-footer";
 import { Link } from "@/i18n/navigation";
 import { COUNTRIES, type AppLocale } from "@/lib/countries";
+import { alternatesFor } from "@/lib/seo";
+import { renderTemplate, TEMPLATES, type TemplateCategory } from "@/templates/catalog";
 
 const STEPS = ["account", "code", "run", "deploy"] as const;
 const WORKSHOP = [
   ["ready", Laptop],
   ["safe", FlaskConical],
   ["open", Puzzle],
+  ["github", GitBranch],
 ] as const;
+const CATEGORIES: TemplateCategory[] = ["start", "latam", "contracts"];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: alternatesFor(locale) };
+}
 
 export default function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params);
   setRequestLocale(locale);
   const t = useTranslations("landing");
   const common = useTranslations("common");
+  const categories = useTranslations("templates.categories");
   const appLocale = locale as AppLocale;
   const countries = COUNTRIES.filter((country) => country.id !== "latam");
 
@@ -61,6 +73,23 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
           />
         </section>
 
+        <section aria-labelledby="vista" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
+            <h2 id="vista" className="max-w-xl font-serif text-4xl tracking-tight">{t("previewTitle")}</h2>
+            <p className="max-w-md leading-relaxed text-muted">{t("previewBody")}</p>
+          </div>
+          <div className="mt-10 overflow-hidden rounded-xl border border-line bg-black shadow-[0_40px_120px_-40px_rgba(253,218,36,0.25)]">
+            <Image
+              src={`/screenshots/ide-${appLocale}.png`}
+              alt={t("previewAlt")}
+              width={1280}
+              height={800}
+              sizes="(min-width: 1152px) 1104px, 100vw"
+              className="h-auto w-full"
+            />
+          </div>
+        </section>
+
         <section id="pasos" className="border-t border-line bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className="max-w-2xl font-serif text-4xl tracking-tight">{t("stepsTitle")}</h2>
@@ -76,10 +105,46 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
           </div>
         </section>
 
+        <section className="border-t border-line">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
+              <h2 className="font-serif text-4xl tracking-tight">{t("templatesTitle")}</h2>
+              <p className="max-w-md leading-relaxed text-muted">{t("templatesBody")}</p>
+            </div>
+            <div className="mt-12 grid gap-10 md:grid-cols-3">
+              {CATEGORIES.map((category) => (
+                <div key={category}>
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-snow">{categories(category)}</h3>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {TEMPLATES.filter((template) => template.category === category).map((template) => {
+                      const Icon = template.language === "rust" ? FileCode2 : FileText;
+                      return (
+                        <li key={template.id}>
+                          <Link
+                            href={{ pathname: "/ide", query: { plantilla: template.id } }}
+                            className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-sand transition-colors hover:border-gold hover:text-snow"
+                          >
+                            <Icon aria-hidden className={`h-3.5 w-3.5 ${template.language === "rust" ? "text-[#f0a46a]" : "text-gold"}`} />
+                            {renderTemplate(template, appLocale, "latam").name}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <Link href="/ide" className="mt-10 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-snow">
+              {t("templatesCta")}
+              <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+
         <section id="talleres" className="scroll-mt-4 border-b border-line">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className="font-serif text-4xl tracking-tight">{t("workshopTitle")}</h2>
-            <div className="mt-12 grid gap-10 md:grid-cols-3">
+            <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
               {WORKSHOP.map(([key, Icon]) => (
                 <div key={key}>
                   <Icon aria-hidden strokeWidth={1.25} className="h-8 w-8 text-snow" />

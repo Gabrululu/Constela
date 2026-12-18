@@ -59,7 +59,21 @@ export function IdeShell() {
   const [mobile, setMobile] = useState<MobilePanel>("code");
 
   useEffect(() => {
-    Promise.resolve(useIde.persist.rehydrate()).finally(() => setHydrated(true));
+    Promise.resolve(useIde.persist.rehydrate()).finally(() => {
+      // Enlaces de la landing: /ide?plantilla=remittance abre esa plantilla. Va después de
+      // recuperar el estado guardado para que no lo pise.
+      const url = new URL(window.location.href);
+      const requested = url.searchParams.get("plantilla");
+      if (requested !== null) {
+        if (getTemplate(requested)) {
+          useIde.getState().setTemplate(requested);
+          setMobile("code");
+        }
+        url.searchParams.delete("plantilla");
+        window.history.replaceState(window.history.state, "", url);
+      }
+      setHydrated(true);
+    });
   }, []);
 
   const activeCountry = country ?? defaultCountry(locale);

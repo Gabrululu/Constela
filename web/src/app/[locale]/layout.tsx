@@ -28,7 +28,6 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     metadataBase: siteUrl ? new URL(siteUrl) : undefined,
     title,
     description,
-    alternates: { languages: { es: "/es", "pt-BR": "/pt-BR" } },
     openGraph: { type: "website", siteName: "Constela", title, description, locale: locale === "pt-BR" ? "pt_BR" : "es_419" },
     twitter: { card: "summary_large_image", title, description },
   };

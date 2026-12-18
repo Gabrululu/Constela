@@ -63,7 +63,7 @@
     "open": "Abrir",
     "remove": "Remover",
     "builtOn": "Built on Stellar",
-    "disclaimer": "Este é um software independente, não afiliado, patrocinado nem endossado pela Stellar Development Foundation.",
+    "disclaimer": "By Stellar Ambassador Program",
     "testnetOnly": "Somente testnet: o dinheiro é de teste e não tem valor.",
     "license": "Código aberto com licença MIT"
   },
@@ -81,11 +81,18 @@
       "run": { "title": "Execute e entenda", "body": "Se algo falhar, o console explica o erro no seu idioma e diz o que fazer." },
       "deploy": { "title": "Implante seu contrato", "body": "Compile na nuvem e preencha um formulário gerado a partir do seu próprio contrato." }
     },
+    "previewTitle": "Uma IDE de verdade, no seu idioma",
+    "previewBody": "Editor, console, implantação e explorador em uma só tela. Tudo o que você vê está em português e conectado à testnet.",
+    "previewAlt": "A IDE do Constela com o modelo Sua primeira conta aberto no editor, o painel de modelos à esquerda e a conta à direita",
+    "templatesTitle": "14 modelos para começar",
+    "templatesBody": "Cada um abre pronto para executar. Os casos da região usam nomes, moedas e cidades do seu país.",
+    "templatesCta": "Ver todos na IDE",
     "workshopTitle": "Feita para dar oficinas",
     "workshop": {
       "ready": { "title": "Pronta em um minuto", "body": "Todo o grupo entra por um link. Sem instalar Rust nem brigar com o terminal." },
       "safe": { "title": "Sem risco de perder dinheiro", "body": "A mainnet está desativada. O código de cada pessoa roda isolado e só pode falar com a testnet." },
-      "open": { "title": "Sua para adaptar", "body": "Licença MIT. Adicione modelos da sua cidade ou leve para a sua universidade." }
+      "open": { "title": "Sua para adaptar", "body": "Licença MIT. Adicione modelos da sua cidade ou leve para a sua universidade." },
+      "github": { "title": "Leve para o GitHub", "body": "Baixe seu projeto pronto para compilar e testar, ou compartilhe como Gist com um clique." }
     },
     "closingTitle": "Abra o editor e envie seu primeiro pagamento",
     "closingCta": "Abrir a IDE"
@@ -93,7 +100,7 @@
   "ide": {
     "tabs": { "editor": "Editor", "transactions": "Transações", "contracts": "Contratos", "explorer": "Explorador" },
     "panels": { "templates": "Modelos", "code": "Código", "account": "Conta", "console": "Console" },
-    "network": { "testnet": "Testnet", "mainnet": "Mainnet", "mainnetSoon": "A mainnet ainda não está habilitada" },
+    "network": { "testnet": "Testnet", "mainnet": "Mainnet", "mainnetSoon": "Mainnet soon" },
     "country": "País dos exemplos",
     "language": "Idioma",
     "home": "Início",
