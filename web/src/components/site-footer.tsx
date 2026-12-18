@@ -17,8 +17,8 @@ export function SiteFooter() {
     {
       title: t("product"),
       links: [
-        { label: t("openIde"), href: "/ide" },
         { label: t("howItWorks"), href: "#pasos" },
+        { label: t("templates"), href: "#plantillas" },
         { label: t("workshops"), href: "#talleres" },
       ],
     },
@@ -69,7 +69,7 @@ export function SiteFooter() {
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-snow">{column.title}</h2>
-            <ul className="mt-5 flex flex-col gap-3 text-sm">
+            <ul className="mt-4 flex flex-col gap-1 text-sm">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <FooterAnchor link={link} external={t("external")}>
@@ -97,12 +97,19 @@ export function SiteFooter() {
 }
 
 function FooterAnchor({ link, external, children }: { link: FooterLink; external: string; children: ReactNode }) {
-  const className = "group text-muted transition-colors hover:text-snow";
+  // La flecha va pegada a la última palabra para que nunca quede sola en otra línea.
+  const cut = link.label.lastIndexOf(" ");
+  const head = cut === -1 ? "" : link.label.slice(0, cut + 1);
+  const tail = cut === -1 ? link.label : link.label.slice(cut + 1);
+  const className = "group inline-block py-1.5 text-muted transition-colors hover:text-snow";
   if (link.external) {
     return (
       <a href={link.href} target="_blank" rel="noreferrer" className={className}>
-        {children}
-        <ArrowUpRight aria-hidden className="ml-1 inline h-3.5 w-3.5 align-[-2px] opacity-50 transition-opacity group-hover:opacity-100" />
+        {head}
+        <span className="whitespace-nowrap">
+          {tail}
+          <ArrowUpRight aria-hidden className="ml-1 inline h-3.5 w-3.5 align-[-2px] opacity-50 transition-opacity group-hover:opacity-100" />
+        </span>
         <span className="sr-only">{external}</span>
       </a>
     );

@@ -64,7 +64,7 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pt-16">
+        <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-14 pt-8 sm:gap-10 sm:px-6 sm:pb-20 sm:pt-10 lg:grid-cols-[1.15fr_1fr] lg:pt-16">
           <div>
             <p className="mb-5 text-sm font-medium text-lilac">{t("eyebrow")}</p>
             <h1 className="max-w-[16ch] font-serif text-5xl leading-[1.06] tracking-tight text-balance sm:text-6xl lg:text-7xl">{t("title")}</h1>
@@ -81,36 +81,37 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
             <p className="mt-5 text-sm text-muted">{common("testnetOnly")}</p>
           </div>
           <Constellation
-            className="mx-auto w-full max-w-md lg:max-w-none"
+            className="mx-auto w-full max-w-xs sm:max-w-md lg:max-w-none"
             cities={countries.map((country) => ({ id: country.id, label: country.name[appLocale] }))}
           />
         </section>
 
-        <section aria-labelledby="vista" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <section aria-labelledby="vista" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 sm:pb-20">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
             <h2 id="vista" className="max-w-xl font-serif text-4xl tracking-tight">{t("previewTitle")}</h2>
             <p className="max-w-md leading-relaxed text-muted">{t("previewBody")}</p>
           </div>
-          <div className="mt-10 overflow-hidden rounded-xl border border-line bg-black shadow-[0_40px_120px_-40px_rgba(253,218,36,0.25)]">
+          {/* En móvil la captura completa no se lee: se muestra ampliada la parte de plantillas y editor. */}
+          <div className="mt-8 aspect-[4/5] overflow-hidden rounded-xl border border-line bg-black shadow-[0_40px_120px_-40px_rgba(253,218,36,0.25)] sm:mt-10 sm:aspect-auto">
             <Image
               src={`/screenshots/ide-${appLocale}.png`}
               alt={t("previewAlt")}
               width={1280}
               height={800}
-              sizes="(min-width: 1152px) 1104px, 100vw"
-              className="h-auto w-full"
+              sizes="(min-width: 1152px) 1104px, (min-width: 640px) 100vw, 220vw"
+              className="h-full w-full object-cover object-[6%_0] sm:h-auto sm:object-contain"
             />
           </div>
         </section>
 
         <section id="pasos" className="border-t border-line bg-surface">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <h2 className="max-w-2xl font-serif text-4xl tracking-tight">{t("stepsTitle")}</h2>
-            <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-8 grid gap-px sm:mt-12 overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((step, index) => (
-                <li key={step} className="bg-surface p-6">
+                <li key={step} className="bg-surface p-5 sm:p-6">
                   <span className="font-mono text-sm text-gold">0{index + 1}</span>
-                  <h3 className="mt-6 text-lg font-semibold">{t(`steps.${step}.title`)}</h3>
+                  <h3 className="mt-2 text-lg font-semibold sm:mt-6">{t(`steps.${step}.title`)}</h3>
                   <p className="mt-2 leading-relaxed text-muted">{t(`steps.${step}.body`)}</p>
                 </li>
               ))}
@@ -119,12 +120,12 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
         </section>
 
         <section id="plantillas" className="border-t border-line">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
               <h2 className="font-serif text-4xl tracking-tight">{t("templatesTitle")}</h2>
               <p className="max-w-md leading-relaxed text-muted">{t("templatesBody")}</p>
             </div>
-            <div className="mt-12 grid gap-10 md:grid-cols-3">
+            <div className="mt-8 grid gap-8 sm:mt-12 sm:gap-10 md:grid-cols-3">
               {CATEGORIES.map((category) => (
                 <div key={category}>
                   <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-snow">{categories(category)}</h3>
@@ -135,7 +136,7 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
                         <li key={template.id}>
                           <Link
                             href={{ pathname: "/ide", query: { plantilla: template.id } }}
-                            className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-sand transition-colors hover:border-gold hover:text-snow"
+                            className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-2 text-sm text-sand transition-colors hover:border-gold hover:text-snow"
                           >
                             <Icon aria-hidden className={`h-3.5 w-3.5 ${template.language === "rust" ? "text-[#f0a46a]" : "text-gold"}`} />
                             {renderTemplate(template, appLocale, "latam").name}
@@ -147,36 +148,23 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
                 </div>
               ))}
             </div>
-            <Link href="/ide" className="mt-10 inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-snow">
-              {t("templatesCta")}
-              <ArrowRight aria-hidden className="h-4 w-4" />
-            </Link>
           </div>
         </section>
 
-        <section id="talleres" className="border-b border-line">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <section id="talleres" className="border-t border-line">
+          <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <h2 className="font-serif text-4xl tracking-tight">{t("workshopTitle")}</h2>
-            <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid gap-7 sm:mt-12 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
               {WORKSHOP.map(([key, Icon]) => (
-                <div key={key}>
-                  <Icon aria-hidden strokeWidth={1.25} className="h-8 w-8 text-snow" />
-                  <h3 className="mt-5 text-lg font-semibold">{t(`workshop.${key}.title`)}</h3>
-                  <p className="mt-2 leading-relaxed text-muted">{t(`workshop.${key}.body`)}</p>
+                <div key={key} className="flex gap-4 sm:block">
+                  <Icon aria-hidden strokeWidth={1.25} className="h-7 w-7 shrink-0 text-snow sm:h-8 sm:w-8" />
+                  <div>
+                    <h3 className="text-lg font-semibold sm:mt-5">{t(`workshop.${key}.title`)}</h3>
+                    <p className="mt-1.5 leading-relaxed text-muted sm:mt-2">{t(`workshop.${key}.body`)}</p>
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        <section className="relative overflow-hidden">
-          <div aria-hidden className="halftone absolute inset-y-0 right-0 w-1/2 opacity-30 [mask-image:linear-gradient(to_left,black,transparent)]" />
-          <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-24 sm:px-6">
-            <h2 className="max-w-2xl font-serif text-4xl tracking-tight text-balance sm:text-5xl">{t("closingTitle")}</h2>
-            <Link href="/ide" className="inline-flex items-center gap-3 rounded-full bg-gold py-3 pl-6 pr-4 font-semibold text-ink transition-transform active:scale-[0.98]">
-              {t("closingCta")}
-              <ArrowRight aria-hidden className="h-5 w-5" />
-            </Link>
           </div>
         </section>
       </main>

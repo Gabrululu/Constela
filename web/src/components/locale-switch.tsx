@@ -20,7 +20,7 @@ export function LocaleSwitch() {
           href={pathname}
           locale={locale}
           aria-current={current === locale ? "true" : undefined}
-          className={`rounded-full px-2.5 py-1 transition-colors ${current === locale ? "bg-snow text-ink" : "text-muted hover:text-snow"}`}
+          className={`rounded-full px-3 py-1.5 transition-colors ${current === locale ? "bg-snow text-ink" : "text-muted hover:text-snow"}`}
         >
           {label}
         </Link>

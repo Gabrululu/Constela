@@ -43,7 +43,7 @@
     "tagline": "Uma IDE aberta para aprender a construir na Stellar, em português e espanhol. Pensada para oficinas e para o seu primeiro contrato.",
     "testnet": "Somente testnet",
     "product": "Produto",
-    "openIde": "Abrir a IDE",
+    "templates": "Modelos",
     "howItWorks": "Como funciona",
     "workshops": "Para oficinas",
     "learn": "Aprenda",
@@ -86,16 +86,13 @@
     "previewAlt": "A IDE do Constela com o modelo Sua primeira conta aberto no editor, o painel de modelos à esquerda e a conta à direita",
     "templatesTitle": "14 modelos para começar",
     "templatesBody": "Cada um abre pronto para executar. Os casos da região usam nomes, moedas e cidades do seu país.",
-    "templatesCta": "Ver todos na IDE",
     "workshopTitle": "Feita para dar oficinas",
     "workshop": {
       "ready": { "title": "Pronta em um minuto", "body": "Todo o grupo entra por um link. Sem instalar Rust nem brigar com o terminal." },
       "safe": { "title": "Sem risco de perder dinheiro", "body": "A mainnet está desativada. O código de cada pessoa roda isolado e só pode falar com a testnet." },
       "open": { "title": "Sua para adaptar", "body": "Licença MIT. Adicione modelos da sua cidade ou leve para a sua universidade." },
       "github": { "title": "Leve para o GitHub", "body": "Baixe seu projeto pronto para compilar e testar, ou compartilhe como Gist com um clique." }
-    },
-    "closingTitle": "Abra o editor e envie seu primeiro pagamento",
-    "closingCta": "Abrir a IDE"
+    }
   },
   "ide": {
     "tabs": { "editor": "Editor", "transactions": "Transações", "contracts": "Contratos", "explorer": "Explorador" },
