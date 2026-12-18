@@ -39,6 +39,24 @@
       "generic": "GitHub no respondió como esperábamos. Inténtalo de nuevo en un momento."
     }
   },
+  "footer": {
+    "tagline": "Un IDE abierto para aprender a construir en Stellar, en español y portugués. Pensado para talleres y para tu primer contrato.",
+    "testnet": "Solo testnet",
+    "product": "Producto",
+    "openIde": "Abrir el IDE",
+    "howItWorks": "Cómo funciona",
+    "workshops": "Para talleres",
+    "learn": "Aprende",
+    "docs": "Documentación de Stellar",
+    "contracts": "Contratos con Soroban",
+    "explorer": "Explorador de testnet",
+    "project": "Proyecto",
+    "source": "Código en GitHub",
+    "issues": "Reportar un problema",
+    "license": "Licencia MIT",
+    "rights": "© {year} Constela. Código abierto con licencia MIT.",
+    "external": "(se abre en otra pestaña)"
+  },
   "common": {
     "copy": "Copiar",
     "copied": "Copiado",

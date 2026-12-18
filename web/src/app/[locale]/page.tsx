@@ -76,7 +76,7 @@ export default function LandingPage({ params }: { params: Promise<{ locale: stri
           </div>
         </section>
 
-        <section className="border-b border-line">
+        <section id="talleres" className="scroll-mt-4 border-b border-line">
           <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
             <h2 className="font-serif text-4xl tracking-tight">{t("workshopTitle")}</h2>
             <div className="mt-12 grid gap-10 md:grid-cols-3">
