@@ -95,7 +95,7 @@
     }
   },
   "ide": {
-    "tabs": { "editor": "Editor", "transactions": "Transacciones", "contracts": "Contratos", "explorer": "Explorador" },
+    "tabs": { "editor": "Editor", "transactions": "Transacciones", "transactionsShort": "Enviar", "contracts": "Contratos", "explorer": "Explorador" },
     "panels": { "templates": "Plantillas", "code": "Código", "account": "Cuenta", "console": "Consola" },
     "network": { "testnet": "Testnet", "mainnet": "Mainnet", "mainnetSoon": "Mainnet soon" },
     "country": "País de los ejemplos",
@@ -112,6 +112,9 @@
     "hint": "Elige una para abrirla en el editor",
     "categories": { "start": "Primeros pasos", "latam": "Casos de la región", "contracts": "Contratos en Rust" },
     "needsAccount": "Requiere cuenta",
+    "newContract": "Nuevo contrato",
+    "newContractHint": "Empieza desde un contrato en blanco",
+    "own": "Tu código",
     "edited": "Modificada: difiere de la plantilla original"
   },
   "editor": {
@@ -126,6 +129,7 @@
     "github": "GitHub",
     "githubError": "No se pudo conectar con GitHub. Inténtalo de nuevo.",
     "goDeploy": "Ir a desplegar",
+    "goDeployShort": "Desplegar",
     "started": "Ejecutando {name}…",
     "finished": "Ejecución terminada.",
     "timeout": "Tardó más de 3 minutos y se detuvo. Revisa tu conexión e intenta otra vez.",

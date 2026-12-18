@@ -2,7 +2,8 @@ import { countryTokens, type AppLocale, type CountryId } from "@/lib/countries";
 import { SOURCES } from "./generated";
 
 export type TemplateLanguage = "javascript" | "rust";
-export type TemplateCategory = "start" | "latam" | "contracts";
+/** "own" es el contrato en blanco: no se lista con las plantillas, se abre con "Nuevo contrato". */
+export type TemplateCategory = "start" | "latam" | "contracts" | "own";
 
 type Copy = { name: string; description: string; tip: string; tokens: Record<string, string> };
 
@@ -340,6 +341,36 @@ export const TEMPLATES: Template[] = [
           read_note: "Qualquer pessoa pode ler este dado na rede.",
           stored_label: "Lido da rede:",
           view_label: VIEW_PT,
+        },
+      },
+    },
+  },
+  {
+    id: "my-contract",
+    category: "own",
+    language: "rust",
+    needsAccount: true,
+    copy: {
+      es: {
+        name: "Mi contrato",
+        description: "Un contrato en blanco para escribir el tuyo",
+        tip: "Escribe tu contrato, compílalo y despliégalo desde el panel Contratos. Las plantillas de Contratos en Rust te sirven de ejemplo.",
+        tokens: {
+          intro: "Tu contrato: cámbiale el nombre, agrega funciones y compílalo.",
+          hint: "Cada función pública de impl se puede llamar desde el panel Contratos.",
+          fn_doc: "Devuelve un texto. Reemplázala por tu propia lógica.",
+          text: "Hola desde mi contrato",
+        },
+      },
+      "pt-BR": {
+        name: "Meu contrato",
+        description: "Um contrato em branco para escrever o seu",
+        tip: "Escreva seu contrato, compile e implante no painel Contratos. Os modelos de Contratos em Rust servem de exemplo.",
+        tokens: {
+          intro: "Seu contrato: mude o nome, adicione funções e compile.",
+          hint: "Cada função pública do impl pode ser chamada no painel Contratos.",
+          fn_doc: "Devolve um texto. Substitua pela sua própria lógica.",
+          text: "Olá do meu contrato",
         },
       },
     },

@@ -46,7 +46,7 @@ const defineTheme: BeforeMount = (monaco) => {
 // Friendbot puede tardar más de 10 s por cuenta y hay plantillas que crean varias.
 const RUN_TIMEOUT_MS = 180_000;
 
-export function EditorTab({ country, onRan }: { country: CountryId; onRan: () => void }) {
+export function EditorTab({ country, onRan, onDeploy }: { country: CountryId; onRan: () => void; onDeploy?: () => void }) {
   const t = useTranslations("editor");
   const locale = useLocale() as AppLocale;
   const templateId = useIde((state) => state.templateId);
@@ -177,9 +177,9 @@ export function EditorTab({ country, onRan }: { country: CountryId; onRan: () =>
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-9 shrink-0 items-stretch border-b border-line bg-surface">
+      <div className="flex h-11 shrink-0 items-stretch border-b border-line bg-surface lg:h-9">
         <div className="flex items-center gap-1 border-r border-line px-2">
-          <Button variant="primary" className="!px-2.5 !py-1 text-[13px]" disabled={running} onClick={isRust ? compile : run}>
+          <Button variant="primary" className="!px-2.5 !py-1.5 text-[13px] lg:!py-1" disabled={running} onClick={isRust ? compile : run}>
             {isRust ? <Hammer aria-hidden strokeWidth={1.75} className="h-3.5 w-3.5" /> : <Play aria-hidden strokeWidth={1.75} className="h-3.5 w-3.5" />}
             {isRust ? (running ? t("compiling") : t("compile")) : running ? t("running") : t("run")}
           </Button>
@@ -188,7 +188,7 @@ export function EditorTab({ country, onRan }: { country: CountryId; onRan: () =>
         <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto">
           <div
             title={view.name}
-            className="flex min-w-0 items-center gap-2 border-r border-line bg-ink px-3 text-[13px] shadow-[inset_0_2px_0_var(--color-gold)]"
+            className="hidden min-w-0 items-center gap-2 border-r border-line bg-ink px-3 text-[13px] shadow-[inset_0_2px_0_var(--color-gold)] sm:flex"
           >
             <FileIcon aria-hidden strokeWidth={1.5} className={`h-4 w-4 shrink-0 ${isRust ? "text-[#f0a46a]" : "text-gold"}`} />
             <span className="truncate font-mono text-snow">{fileName}</span>
@@ -200,7 +200,7 @@ export function EditorTab({ country, onRan }: { country: CountryId; onRan: () =>
           {draft !== undefined && (
             <Button
               variant="ghost"
-              className="!px-2 !py-1"
+              className="!px-2 !py-2 lg:!py-1"
               aria-label={t("reset")}
               title={t("reset")}
               onClick={() => {
@@ -210,16 +210,23 @@ export function EditorTab({ country, onRan }: { country: CountryId; onRan: () =>
               <RotateCcw aria-hidden strokeWidth={1.5} className="h-4 w-4" />
             </Button>
           )}
-          <Button variant="ghost" className="!px-2 !py-1" onClick={download} aria-label={t("download")} title={t("download")}>
+          <Button variant="ghost" className="!px-2 !py-2 lg:!py-1" onClick={download} aria-label={t("download")} title={t("download")}>
             <Download aria-hidden strokeWidth={1.5} className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" className="!px-2 !py-1 text-[13px]" onClick={() => setGithubOpen(true)} title={t("github")}>
+          <Button variant="ghost" className="!px-2 !py-2 text-[13px] lg:!py-1" onClick={() => setGithubOpen(true)} title={t("github")}>
             <GithubMark className="h-4 w-4" />
             <span className="hidden xl:inline">{t("github")}</span>
           </Button>
           {isRust && compiled && (
-            <Button className="!px-2.5 !py-1 text-[13px]" onClick={() => showView("contracts")}>
-              {t("goDeploy")}
+            <Button
+              className="!px-2.5 !py-1.5 text-[13px] lg:!py-1"
+              onClick={() => {
+                showView("contracts");
+                onDeploy?.();
+              }}
+            >
+              <span className="hidden sm:inline">{t("goDeploy")}</span>
+              <span className="sm:hidden">{t("goDeployShort")}</span>
               <ArrowRight aria-hidden className="h-3.5 w-3.5" />
             </Button>
           )}

@@ -19,7 +19,7 @@ IDE abierto en el navegador para aprender a construir en Stellar, en español y 
 - **Sin instalar nada:** cuenta de práctica con XLM de prueba en un clic, sin extensión ni frase secreta.
 - **Plantillas adaptadas por país:** remesas, pagos a proveedores, crédito grupal y ahorro rotativo, con ciudad, moneda y nombres locales para Perú, México, Argentina, Colombia, Costa Rica, Bolivia, Chile y Brasil.
 - **Consola que explica los errores** en el idioma de cada persona y dice qué hacer.
-- **Contratos en Rust:** compila en un contenedor aislado, despliega con un formulario para el constructor y usa cada función con formularios generados desde el contrato.
+- **Contratos en Rust:** parte de una plantilla o de **Nuevo contrato** en blanco, compila en un contenedor aislado, despliega con un formulario para el constructor y usa cada función con formularios generados desde el contrato.
 - **Constructor de transacciones y explorador** para trabajar sin escribir código.
 - **Lleva tu código a GitHub:** descarga un proyecto listo para compilar y subir, o guárdalo como Gist con un clic.
 

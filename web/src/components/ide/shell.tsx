@@ -195,7 +195,7 @@ export function IdeShell() {
           {/* Editor y consola */}
           <div className={`${mobile === "code" || mobile === "console" ? "flex" : "hidden lg:flex"} min-w-0 flex-1 flex-col`}>
             <main className={`${mobile === "code" ? "flex" : "hidden lg:flex"} min-h-0 flex-1 flex-col`}>
-              <EditorTab country={activeCountry} onRan={() => setMobile("console")} />
+              <EditorTab country={activeCountry} onRan={() => setMobile("console")} onDeploy={() => setMobile("side")} />
             </main>
             {consoleOpen && (
               <ResizeHandle
@@ -250,7 +250,7 @@ export function IdeShell() {
       {/* Navegación en pantallas chicas */}
       <nav className="flex shrink-0 border-t border-line bg-black lg:hidden" aria-label={t("activity")}>
         {VIEWS.map(([id, Icon]) => (
-          <MobileButton key={id} icon={Icon} label={viewTitle(id)} active={mobile === "side" && view === id} onClick={() => openOnMobile(id)} />
+          <MobileButton key={id} icon={Icon} label={id === "transactions" ? t("tabs.transactionsShort") : viewTitle(id)} title={viewTitle(id)} active={mobile === "side" && view === id} onClick={() => openOnMobile(id)} />
         ))}
         <MobileButton icon={Code2} label={t("panels.code")} active={mobile === "code"} onClick={() => setMobile("code")} />
         <MobileButton icon={UserRound} label={t("panels.account")} active={mobile === "account"} onClick={() => setMobile("account")} />
@@ -260,16 +260,18 @@ export function IdeShell() {
   );
 }
 
-function MobileButton({ icon: Icon, label, active, onClick }: { icon: LucideIcon; label: string; active: boolean; onClick: () => void }) {
+function MobileButton({ icon: Icon, label, title, active, onClick }: { icon: LucideIcon; label: string; title?: string; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-current={active ? "page" : undefined}
+      aria-label={title}
+      title={title}
       onClick={onClick}
-      className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[10px] ${active ? "text-gold" : "text-muted"}`}
+      className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[10px] tracking-tight ${active ? "text-gold" : "text-muted"}`}
     >
       <Icon aria-hidden strokeWidth={1.5} className="h-5 w-5" />
-      <span className="max-w-full truncate px-0.5">{label}</span>
+      <span className="max-w-full truncate">{label}</span>
     </button>
   );
 }

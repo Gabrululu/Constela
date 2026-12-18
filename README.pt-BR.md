@@ -19,7 +19,7 @@ IDE aberto no navegador para aprender a construir na Stellar, em espanhol e port
 - **Sem instalar nada:** conta de prática com XLM de teste em um clique, sem extensão nem frase secreta.
 - **Modelos adaptados por país:** remessas, pagamentos a fornecedores, crédito em grupo e poupança rotativa, com cidade, moeda e nomes locais para Peru, México, Argentina, Colômbia, Costa Rica, Bolívia, Chile e Brasil.
 - **Console que explica os erros** no idioma de cada pessoa e diz o que fazer.
-- **Contratos em Rust:** compila em um contêiner isolado, implanta com um formulário para o construtor e usa cada função com formulários gerados a partir do contrato.
+- **Contratos em Rust:** comece de um modelo ou de um **Novo contrato** em branco, compila em um contêiner isolado, implanta com um formulário para o construtor e usa cada função com formulários gerados a partir do contrato.
 - **Construtor de transações e explorador** para trabalhar sem escrever código.
 - **Leve seu código para o GitHub:** baixe um projeto pronto para compilar e enviar, ou salve como Gist com um clique.
 

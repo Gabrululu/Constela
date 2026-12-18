@@ -135,6 +135,15 @@ describe("proyecto descargable", () => {
     expect(files["constela.js"]).not.toMatch(/mainnet|Public Global Stellar Network/i);
   });
 
+  it("el contrato propio se descarga como crate válido y sin pruebas de ejemplo", () => {
+    const own = TEMPLATES.find((item) => item.id === "my-contract")!;
+    expect(own.category).toBe("own");
+    const files = projectFiles({ template: own, code: "// mío", locale: "es", title: "Mi contrato" });
+    expect(files["Cargo.toml"]).toContain('name = "my_contract"');
+    expect(files["README.md"]).toContain("my_contract.wasm");
+    expect(files["src/test.rs"]).toBeUndefined();
+  });
+
   it("genera un zip y archivos de Gist con nombres válidos", () => {
     const zip = projectZip({ template: rust, code: "// código", locale: "es", title: "Hola" });
     expect([zip[0], zip[1]]).toEqual([0x50, 0x4b]);
