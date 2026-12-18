@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("../templates/contracts/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
-const image = process.env.SANDBOX_IMAGE ?? "constela/soroban-sandbox:30.0.1";
+const image = process.env.SANDBOX_IMAGE ?? "constela/soroban-sandbox:30.1.0";
 const only = process.argv[2];
 let failed = 0;
 

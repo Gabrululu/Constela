@@ -17,10 +17,10 @@ crate-type = ["cdylib", "rlib"]
 doctest = false
 
 [dependencies]
-soroban-sdk = "=29.0.1"
+soroban-sdk = "=30.0.0"
 
 [dev-dependencies]
-soroban-sdk = { version = "=29.0.1", features = ["testutils"] }
+soroban-sdk = { version = "=30.0.0", features = ["testutils"] }
 
 [profile.release]
 opt-level = "z"
@@ -261,7 +261,7 @@ export function projectFiles({ template, code, locale, title }: ProjectInput): R
         private: true,
         type: "module",
         scripts: { start: "node run.js" },
-        dependencies: { "@stellar/stellar-sdk": "^17.4.0" },
+        dependencies: { "@stellar/stellar-sdk": "^17.5.0" },
         engines: { node: ">=20" },
       },
       null,

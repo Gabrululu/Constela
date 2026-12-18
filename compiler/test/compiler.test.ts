@@ -112,7 +112,7 @@ before(async () => {
 after(() => server.close());
 
 test("POST /compile transmite eventos NDJSON", async () => {
-  const res = await fetch(`${base}/compile`, { method: "POST", body: JSON.stringify({ code: "abc" }) });
+  const res = await fetch(`${base}/compile`, { method: "POST", headers: { Origin: "http://localhost:3000" }, body: JSON.stringify({ code: "abc" }) });
   assert.equal(res.status, 200);
   const events = (await res.text()).trim().split("\n").map((line) => JSON.parse(line));
   assert.deepEqual(events[0], { type: "log", line: "len 3" });
@@ -127,9 +127,24 @@ test("rechaza orígenes, código vacío y código demasiado grande", async () =>
   });
   assert.equal(blocked.status, 403);
 
-  const empty = await fetch(`${base}/compile`, { method: "POST", body: JSON.stringify({ code: " " }) });
+  const empty = await fetch(`${base}/compile`, { method: "POST", headers: { Origin: "http://localhost:3000" }, body: JSON.stringify({ code: " " }) });
   assert.equal(empty.status, 400);
 
-  const large = await fetch(`${base}/compile`, { method: "POST", body: JSON.stringify({ code: "x".repeat(70 * 1024) }) });
+  const large = await fetch(`${base}/compile`, { method: "POST", headers: { Origin: "http://localhost:3000" }, body: JSON.stringify({ code: "x".repeat(70 * 1024) }) });
   assert.equal(large.status, 413);
+
+  const noOrigin = await fetch(`${base}/compile`, { method: "POST", body: JSON.stringify({ code: "abc" }) });
+  assert.equal(noOrigin.status, 403);
+
+  const huge = await fetch(`${base}/compile`, { method: "POST", headers: { Origin: "http://localhost:3000" }, body: "x".repeat(2 * 1024 * 1024) });
+  assert.equal(huge.status, 413);
+});
+
+test("el rate limit olvida las IPs inactivas", () => {
+  let time = 0;
+  const allow = createRateLimiter(1, () => time);
+  for (let i = 0; i < 50; i++) allow(`ip-${i}`);
+  time = 120_000;
+  assert.equal(allow("ip-0"), true);
+  assert.equal(allow("ip-0"), false);
 });

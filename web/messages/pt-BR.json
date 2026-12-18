@@ -105,7 +105,7 @@
     "toggleAccount": "Mostrar ou ocultar a conta",
     "resizeSide": "Mudar a largura do painel",
     "resizeConsole": "Mudar a altura do console",
-    "status": { "noAccount": "Sem conta", "rust": "Rust · soroban-sdk 29", "javascript": "JavaScript · stellar-sdk 17" }
+    "status": { "noAccount": "Sem conta", "rust": "Rust · soroban-sdk 30", "javascript": "JavaScript · stellar-sdk 17" }
   },
   "templates": {
     "title": "Modelos",

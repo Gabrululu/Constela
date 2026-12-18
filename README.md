@@ -35,6 +35,20 @@ Versión inicial, en desarrollo. Hay una instancia pública en [constela-ide.ver
 | Nombres locales del ahorro rotativo | Argentina, Costa Rica y Chile usan un término genérico hasta validarlo |
 | Mainnet | Desactivada: el código no incluye ninguna URL ni passphrase de mainnet |
 
+## Versiones de Stellar
+
+Constela sigue el protocolo 30 de Stellar, el que usan hoy testnet y mainnet.
+
+| Componente | Versión | Dónde se usa |
+| --- | --- | --- |
+| `soroban-sdk` | 30.0.0 | Contratos en Rust y el proyecto que se descarga |
+| `stellar-cli` | 30.1.0 | Compilador (`stellar contract build`) |
+| Rust | 1.100, target `wasm32v1-none` | Compilador |
+| `@stellar/stellar-sdk` | 17.5.0 | Plantillas JavaScript, transacciones y explorador |
+| `@creit.tech/stellar-wallets-kit` | 2.8.0 | Conexión con wallets |
+
+Los contratos con `soroban-sdk` 30 deben compilarse con `stellar-cli` 30 o superior. Al cambiar de versión, actualiza `compiler/Dockerfile`, `compiler/sandbox/Cargo.toml` y `web/src/lib/project.ts`, y corre `node scripts/test-contracts.mjs`.
+
 ## Empezar en local
 
 Requisitos: Node.js 22.18 o superior, pnpm 10, y Docker para compilar contratos. Si no tienes pnpm, `corepack enable` activa la versión que usa este proyecto.
@@ -152,21 +166,21 @@ Necesitas un proyecto de Google Cloud con facturación activa y [gcloud](https:/
    ```
 
    ```bash
-   docker tag constela/compiler:30.0.1 us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.0.1
+   docker tag constela/compiler:30.1.0 us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.1.0
    ```
 
    ```bash
-   docker push us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.0.1
+   docker push us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.1.0
    ```
 
 3. Despliega el servicio:
 
    ```bash
    gcloud run deploy constela-compiler \
-     --image us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.0.1 \
+     --image us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.1.0 \
      --region us-central1 --execution-environment gen2 \
      --cpu 2 --memory 2Gi --concurrency 1 \
-     --min-instances 0 --max-instances 2 --timeout 180 \
+     --min-instances 0 --max-instances 4 --timeout 180 \
      --allow-unauthenticated \
      --set-env-vars ALLOWED_ORIGINS=https://tu-web.com,TRUST_PROXY=1
    ```
@@ -177,7 +191,7 @@ Por qué esos valores:
 
 - `--concurrency 1`: cada instancia compila un contrato a la vez, porque comparte una carpeta de trabajo.
 - `--min-instances 0`: se apaga cuando nadie compila y deja de cobrar. Tras días sin uso, la primera compilación tarda más mientras arranca. Antes de un taller, compila un contrato para despertarlo.
-- `--max-instances 2`: es el tope de gasto. Aunque alguien abuse del servicio, nunca corren más de dos instancias. Súbelo si un taller grande se queda esperando.
+- `--max-instances 4`: es el tope de gasto. Aunque alguien abuse del servicio, nunca corren más de cuatro instancias, o sea cuatro compilaciones a la vez. Súbelo si un taller grande se queda esperando.
 - `TRUST_PROXY=1`: Cloud Run añade la IP real al final de `X-Forwarded-For`, y el límite por minuto la usa.
 
 Crea también una alerta de presupuesto en Facturación → Presupuestos y alertas. Ten en cuenta que avisa, pero no detiene el servicio.
@@ -198,7 +212,7 @@ Antes de abrirlo a Internet:
 
 - Ponlo detrás de un proxy con TLS, con `TRUST_PROXY=1`, y usa `GET /health` para vigilarlo.
 - Dale a la máquina memoria y CPU para `MAX_CONCURRENT`: cada contenedor puede usar hasta 1 GB y 1 CPU.
-- No expongas el socket de Docker. `ALLOWED_ORIGINS` solo frena a los navegadores: una petición sin `Origin` también pasa, y la frenan los límites por IP.
+- No expongas el socket de Docker. El servicio rechaza las peticiones sin `Origin` o con un origen que no esté en `ALLOWED_ORIGINS`. Quien falsifique la cabecera aún puede llamarlo, y para eso están los límites por IP y de compilaciones simultáneas.
 
 #### Variables
 
@@ -206,10 +220,10 @@ Antes de abrirlo a Internet:
 | --- | --- | --- |
 | `ALLOWED_ORIGINS` | Orígenes que pueden usarlo, separados por comas. Pon aquí la URL de la web. | `http://localhost:3000` |
 | `TRUST_PROXY` | Cuántos proxies propios hay delante (Cloud Run: `1`). El límite por IP usa la dirección que añadió el último, que el cliente no puede falsificar. | `0` |
-| `RATE_PER_MINUTE` | Compilaciones por minuto para cada IP | `10` |
+| `RATE_PER_MINUTE` | Compilaciones por minuto para cada IP | `60` |
 | `RUNNER` | `local` compila en el mismo contenedor, sin Docker. Ya viene puesto en la imagen de Cloud Run. | `docker` |
 | `PORT` | Puerto del servicio | `8787` (`8080` en la imagen de Cloud Run) |
-| `SANDBOX_IMAGE` | Imagen que usa el modo `docker` | `constela/soroban-sandbox:30.0.1` |
+| `SANDBOX_IMAGE` | Imagen que usa el modo `docker` | `constela/soroban-sandbox:30.1.0` |
 | `MAX_CONCURRENT` | Compilaciones simultáneas en modo `docker`. En modo `local` siempre es 1. | `4` |
 | `MAX_QUEUED` | Compilaciones en espera | `20` |
 

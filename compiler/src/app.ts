@@ -33,10 +33,26 @@ export function createLimiter(maxConcurrent: number, maxQueued: number) {
   };
 }
 
+/** Máximo de IPs que recuerda el límite por minuto, para que la memoria no crezca sin fin. */
+const MAX_TRACKED_CLIENTS = 10_000;
+
 export function createRateLimiter(perMinute: number, now: () => number) {
   const hits = new Map<string, number[]>();
+  let lastSweep = 0;
   return (key: string): boolean => {
     const cutoff = now() - 60_000;
+    // Limpieza periódica: olvida las IPs sin peticiones en el último minuto.
+    if (now() - lastSweep > 60_000 || hits.size > MAX_TRACKED_CLIENTS) {
+      lastSweep = now();
+      for (const [client, times] of hits) {
+        if (!times.some((time) => time > cutoff)) hits.delete(client);
+      }
+      // Si aun así hay demasiadas (muchas IPs distintas a la vez), se descartan las más antiguas.
+      for (const client of hits.keys()) {
+        if (hits.size <= MAX_TRACKED_CLIENTS) break;
+        hits.delete(client);
+      }
+    }
     const recent = (hits.get(key) ?? []).filter((time) => time > cutoff);
     if (recent.length >= perMinute) {
       hits.set(key, recent);
@@ -48,18 +64,29 @@ export function createRateLimiter(perMinute: number, now: () => number) {
   };
 }
 
+/** Lee el cuerpo hasta maxBytes. Si se pasa, deja de leer en ese momento y devuelve null. */
 function readBody(req: IncomingMessage, maxBytes: number): Promise<string | null> {
+  const declared = Number(req.headers["content-length"]);
+  if (Number.isFinite(declared) && declared > maxBytes) return Promise.resolve(null);
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
-    let tooLarge = false;
-    req.on("data", (chunk: Buffer) => {
+    let done = false;
+    const onData = (chunk: Buffer) => {
       size += chunk.length;
-      if (size > maxBytes) tooLarge = true;
-      else chunks.push(chunk);
+      if (size <= maxBytes) return void chunks.push(chunk);
+      done = true;
+      req.off("data", onData);
+      req.pause();
+      resolve(null);
+    };
+    req.on("data", onData);
+    req.on("end", () => {
+      if (!done) resolve(Buffer.concat(chunks).toString("utf8"));
     });
-    req.on("end", () => resolve(tooLarge ? null : Buffer.concat(chunks).toString("utf8")));
-    req.on("error", reject);
+    req.on("error", (error) => {
+      if (!done) reject(error);
+    });
   });
 }
 
@@ -101,13 +128,19 @@ export function createApp(options: AppOptions) {
     }
     if (req.method === "GET" && req.url === "/health") return sendJson(res, 200, { ok: true });
     if (req.method !== "POST" || req.url !== "/compile") return sendJson(res, 404, { error: "not_found" });
-    if (origin && !options.allowedOrigins.includes(origin)) return sendJson(res, 403, { error: "origin_not_allowed" });
+    // Solo el navegador desde la web permitida. Sin Origin (scripts, curl) también se rechaza: no frena
+    // a quien lo falsifique, pero sí el uso casual del servicio desde fuera de Constela.
+    if (!origin || !options.allowedOrigins.includes(origin)) return sendJson(res, 403, { error: "origin_not_allowed" });
 
     const client = clientAddress(req, options.trustProxy);
     if (!allowRate(client)) return sendJson(res, 429, { error: "rate_limited" });
 
     const raw = await readBody(req, LIMITS.codeBytes * 2);
-    if (raw === null) return sendJson(res, 413, { error: "code_too_large" });
+    if (raw === null) {
+      // Cierra la conexión para no seguir recibiendo el resto del cuerpo.
+      res.setHeader("Connection", "close");
+      return sendJson(res, 413, { error: "code_too_large" });
+    }
 
     let code: unknown;
     try {

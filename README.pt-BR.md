@@ -35,6 +35,20 @@ Versão inicial, em desenvolvimento. Há uma instância pública em [constela-id
 | Nomes locais da poupança rotativa | Argentina, Costa Rica e Chile usam um termo genérico até a validação |
 | Mainnet | Desativada: o código não inclui nenhuma URL nem passphrase da mainnet |
 
+## Versões da Stellar
+
+O Constela segue o protocolo 30 da Stellar, o que a testnet e a mainnet usam hoje.
+
+| Componente | Versão | Onde é usado |
+| --- | --- | --- |
+| `soroban-sdk` | 30.0.0 | Contratos em Rust e o projeto baixado |
+| `stellar-cli` | 30.1.0 | Compilador (`stellar contract build`) |
+| Rust | 1.100, target `wasm32v1-none` | Compilador |
+| `@stellar/stellar-sdk` | 17.5.0 | Modelos JavaScript, transações e explorador |
+| `@creit.tech/stellar-wallets-kit` | 2.8.0 | Conexão com carteiras |
+
+Contratos com `soroban-sdk` 30 precisam ser compilados com `stellar-cli` 30 ou superior. Ao mudar de versão, atualize `compiler/Dockerfile`, `compiler/sandbox/Cargo.toml` e `web/src/lib/project.ts`, e rode `node scripts/test-contracts.mjs`.
+
 ## Começar localmente
 
 Requisitos: Node.js 22.18 ou superior, pnpm 10, e Docker para compilar contratos. Se você não tem pnpm, `corepack enable` ativa a versão usada neste projeto.

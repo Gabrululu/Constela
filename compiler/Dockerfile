@@ -4,10 +4,10 @@
 
 # --- sandbox ---------------------------------------------------------------------------------
 # Corre sin red: todas las dependencias se resuelven aquí, al construirla.
-FROM rust:1.98-slim-bookworm AS sandbox
+FROM rust:1.100-slim-bookworm AS sandbox
 
-ARG STELLAR_CLI_VERSION=30.0.1
-ARG STELLAR_CLI_SHA256=48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f
+ARG STELLAR_CLI_VERSION=30.1.0
+ARG STELLAR_CLI_SHA256=3b63e324c205273d06bced9a629b8b797b39bd160c75badfc261cebf0fcba67b
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates curl libdbus-1-3 libudev1 \
