@@ -2,8 +2,41 @@ import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
-import { createApp, createLimiter, createRateLimiter } from "../src/app.ts";
-import { createOutputParser, dockerArgs, WASM_END, WASM_START, type BuildEvent } from "../src/runner.ts";
+import type { IncomingMessage } from "node:http";
+import { clientAddress, createApp, createLimiter, createRateLimiter } from "../src/app.ts";
+import { createOutputParser, dockerArgs, localRunner, WASM_END, WASM_START, type BuildEvent } from "../src/runner.ts";
+
+/** Un compilador falso: un script de Node que lee el código por stdin, como compile.sh. */
+function fakeCompiler(body: string) {
+  return { command: process.execPath, args: ["-e", `let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{${body}})`] };
+}
+
+async function collect(runner: ReturnType<typeof localRunner>, code: string): Promise<BuildEvent[]> {
+  const events: BuildEvent[] = [];
+  await runner(code, (event) => events.push(event));
+  return events;
+}
+
+test("el modo local devuelve logs y WASM del script", async () => {
+  const runner = localRunner({
+    ...fakeCompiler(`console.log("Compilando " + s.length); console.log("${WASM_START}"); console.log("AGFzbQ=="); console.log("${WASM_END}")`),
+    cwd: process.cwd(),
+  });
+  const events = await collect(runner, "abcd");
+  assert.deepEqual(events[0], { type: "log", line: "Compilando 4" });
+  assert.deepEqual(events.at(-1), { type: "done", ok: true, wasm: "AGFzbQ==" });
+});
+
+test("el modo local informa fallos y corta por tiempo", async () => {
+  const failed = await collect(localRunner({ ...fakeCompiler(`console.error("error[E0425]"); process.exit(1)`), cwd: process.cwd() }), "x");
+  assert.deepEqual(failed.at(-1), { type: "done", ok: false, reason: "failed" });
+
+  const slow = await collect(localRunner({ ...fakeCompiler(`setTimeout(() => {}, 60_000)`), cwd: process.cwd(), timeoutMs: 300 }), "x");
+  assert.deepEqual(slow.at(-1), { type: "done", ok: false, reason: "timeout" });
+
+  const missing = await collect(localRunner({ command: "no-existe-este-compilador", cwd: process.cwd() }), "x");
+  assert.deepEqual(missing.at(-1), { type: "done", ok: false, reason: "unavailable" });
+});
 
 test("los flags de Docker aíslan la compilación", () => {
   const args = dockerArgs("img", "name");
@@ -35,6 +68,17 @@ test("el limitador encola y rechaza al llenarse", async () => {
   await queued;
 });
 
+test("la IP del cliente no se puede falsificar con X-Forwarded-For", () => {
+  const request = (forwarded?: string) =>
+    ({ headers: forwarded ? { "x-forwarded-for": forwarded } : {}, socket: { remoteAddress: "10.0.0.1" } }) as unknown as IncomingMessage;
+  // Sin proxies de confianza se ignora la cabecera.
+  assert.equal(clientAddress(request("1.1.1.1"), 0), "10.0.0.1");
+  // Con uno, vale la IP que añadió ese proxy, no la que escribió el cliente al principio.
+  assert.equal(clientAddress(request("6.6.6.6, 203.0.113.7"), 1), "203.0.113.7");
+  assert.equal(clientAddress(request("203.0.113.7, 35.191.0.1"), 2), "203.0.113.7");
+  assert.equal(clientAddress(request(), 1), "10.0.0.1");
+});
+
 test("el rate limit se reinicia después de un minuto", () => {
   let time = 0;
   const allow = createRateLimiter(1, () => time);
@@ -58,7 +102,7 @@ before(async () => {
     maxConcurrent: 1,
     maxQueued: 0,
     ratePerMinute: 100,
-    trustProxy: false,
+    trustProxy: 0,
   });
   server = createServer((req, res) => void app(req, res));
   await new Promise<void>((resolve) => server.listen(0, resolve));

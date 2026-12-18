@@ -66,7 +66,7 @@ pnpm dev:compiler
 | Carpeta | Contenido |
 | --- | --- |
 | `web/` | Aplicación Next.js: landing, IDE y traducciones en `web/messages/` |
-| `compiler/` | Servicio de compilación e imagen Docker aislada |
+| `compiler/` | Servicio de compilación y sus imágenes de Docker |
 | `templates/` | Plantillas JavaScript y contratos con sus pruebas |
 | `scripts/` | Generación de plantillas y pruebas de contratos |
 
@@ -107,7 +107,70 @@ Ambas se fijan al construir: si cambian, hay que volver a ejecutar `pnpm build`.
 
 ### Compilador
 
-Necesita un servidor propio con Docker, porque cada compilación abre un contenedor. Por eso no sirve un hosting sin servidor. En esa máquina:
+Hay dos formas de desplegarlo. Las dos salen de [`compiler/Dockerfile`](compiler/Dockerfile).
+
+| | Cloud Run (recomendada) | Servidor propio con Docker |
+| --- | --- | --- |
+| Costo con uso ocasional | Cerca de $0: solo cobra mientras compila | Fijo, aunque no se use |
+| Imagen | `pnpm compiler:service` | `pnpm compiler:image` |
+| Aislamiento | Cloud Run aísla cada instancia; compila una vez a la vez | Un contenedor nuevo, sin red, por compilación |
+
+En ambos casos el compilador solo compila: nunca ejecuta el contrato ni sus pruebas.
+
+#### Cloud Run
+
+Necesitas un proyecto de Google Cloud con facturación activa y [gcloud](https://cloud.google.com/sdk/docs/install). Cambia `PROYECTO` por el ID de tu proyecto y `https://tu-web.com` por la URL de la web.
+
+1. Construye la imagen. La primera vez tarda varios minutos:
+
+   ```bash
+   pnpm compiler:service
+   ```
+
+2. Crea un repositorio de imágenes y súbela:
+
+   ```bash
+   gcloud artifacts repositories create constela --repository-format=docker --location=us-central1
+   ```
+
+   ```bash
+   gcloud auth configure-docker us-central1-docker.pkg.dev
+   ```
+
+   ```bash
+   docker tag constela/compiler:30.0.1 us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.0.1
+   ```
+
+   ```bash
+   docker push us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.0.1
+   ```
+
+3. Despliega el servicio:
+
+   ```bash
+   gcloud run deploy constela-compiler \
+     --image us-central1-docker.pkg.dev/PROYECTO/constela/compiler:30.0.1 \
+     --region us-central1 --execution-environment gen2 \
+     --cpu 2 --memory 2Gi --concurrency 1 \
+     --min-instances 0 --max-instances 2 --timeout 180 \
+     --allow-unauthenticated \
+     --set-env-vars ALLOWED_ORIGINS=https://tu-web.com,TRUST_PROXY=1
+   ```
+
+4. Copia la URL que muestra al terminar en `NEXT_PUBLIC_COMPILER_URL` de la web y vuelve a construir la web.
+
+Por qué esos valores:
+
+- `--concurrency 1`: cada instancia compila un contrato a la vez, porque comparte una carpeta de trabajo.
+- `--min-instances 0`: se apaga cuando nadie compila y deja de cobrar. Tras días sin uso, la primera compilación tarda más mientras arranca. Antes de un taller, compila un contrato para despertarlo.
+- `--max-instances 2`: es el tope de gasto. Aunque alguien abuse del servicio, nunca corren más de dos instancias. Súbelo si un taller grande se queda esperando.
+- `TRUST_PROXY=1`: Cloud Run añade la IP real al final de `X-Forwarded-For`, y el límite por minuto la usa.
+
+Crea también una alerta de presupuesto en Facturación → Presupuestos y alertas. Ten en cuenta que avisa, pero no detiene el servicio.
+
+#### Servidor propio con Docker
+
+En la máquina:
 
 ```bash
 pnpm compiler:image
@@ -117,27 +180,32 @@ pnpm compiler:image
 pnpm --filter compiler start
 ```
 
+Antes de abrirlo a Internet:
+
+- Ponlo detrás de un proxy con TLS, con `TRUST_PROXY=1`, y usa `GET /health` para vigilarlo.
+- Dale a la máquina memoria y CPU para `MAX_CONCURRENT`: cada contenedor puede usar hasta 1 GB y 1 CPU.
+- No expongas el socket de Docker. `ALLOWED_ORIGINS` solo frena a los navegadores: una petición sin `Origin` también pasa, y la frenan los límites por IP.
+
+#### Variables
+
 | Variable | Para qué sirve | Valor por defecto |
 | --- | --- | --- |
 | `ALLOWED_ORIGINS` | Orígenes que pueden usarlo, separados por comas. Pon aquí la URL de la web. | `http://localhost:3000` |
-| `TRUST_PROXY` | Con `true`, limita por la IP de `X-Forwarded-For`. Actívalo solo detrás de un proxy que escriba esa cabecera. | desactivado |
-| `PORT` | Puerto del servicio | `8787` |
-| `SANDBOX_IMAGE` | Imagen de Docker que usa | `constela/soroban-sandbox:30.0.1` |
-| `MAX_CONCURRENT` | Compilaciones simultáneas | `4` |
-| `MAX_QUEUED` | Compilaciones en espera | `20` |
+| `TRUST_PROXY` | Cuántos proxies propios hay delante (Cloud Run: `1`). El límite por IP usa la dirección que añadió el último, que el cliente no puede falsificar. | `0` |
 | `RATE_PER_MINUTE` | Compilaciones por minuto para cada IP | `10` |
+| `RUNNER` | `local` compila en el mismo contenedor, sin Docker. Ya viene puesto en la imagen de Cloud Run. | `docker` |
+| `PORT` | Puerto del servicio | `8787` (`8080` en la imagen de Cloud Run) |
+| `SANDBOX_IMAGE` | Imagen que usa el modo `docker` | `constela/soroban-sandbox:30.0.1` |
+| `MAX_CONCURRENT` | Compilaciones simultáneas en modo `docker`. En modo `local` siempre es 1. | `4` |
+| `MAX_QUEUED` | Compilaciones en espera | `20` |
 
-Antes de abrirlo a Internet:
-
-- Ponlo detrás de un proxy con TLS y usa `GET /health` para vigilarlo.
-- Dale a la máquina memoria y CPU para `MAX_CONCURRENT`: cada contenedor puede usar hasta 1 GB y 1 CPU.
-- No expongas el socket de Docker. `ALLOWED_ORIGINS` solo frena a los navegadores: una petición sin `Origin` también pasa, y la frenan los límites por IP.
+Si pasas más de un origen en `gcloud --set-env-vars`, la coma choca con el separador de gcloud. Cambia el separador así: `--set-env-vars "^;^ALLOWED_ORIGINS=https://a.com,https://b.com;TRUST_PROXY=1"`.
 
 ## Modelo de seguridad
 
 - **El código de cada persona corre en un iframe aislado** (`sandbox="allow-scripts"`), con origen opaco y una CSP que solo permite conectarse a Horizon, Soroban RPC y Friendbot de testnet. No puede leer la clave de práctica: para firmar, le pide la firma a la página principal.
 - **La cuenta de práctica vive en `localStorage`.** Es cómodo para un taller, pero no es seguro para dinero real, y por eso solo existe en testnet.
-- **Cada compilación corre en un contenedor sin red ni volúmenes,** con límites de memoria, CPU y tiempo.
+- **El compilador solo compila, nunca ejecuta el contrato.** El `Cargo.toml` y las dependencias son fijos, y cada compilación tiene límite de tiempo y tamaño. Con Docker, cada compilación corre en un contenedor nuevo sin red ni volúmenes. En Cloud Run, la plataforma aísla cada instancia y esta compila un contrato a la vez, con un usuario sin privilegios.
 
 Si encuentras una vulnerabilidad, avisa por un [aviso privado de GitHub](../../security/advisories/new) en lugar de abrir un issue público.
 

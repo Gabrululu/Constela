@@ -7,7 +7,8 @@ export type AppOptions = {
   maxConcurrent: number;
   maxQueued: number;
   ratePerMinute: number;
-  trustProxy: boolean;
+  /** Proxies de confianza delante del servicio (0 = ninguno). Cada uno añade una IP al final de X-Forwarded-For. */
+  trustProxy: number;
   now?: () => number;
 };
 
@@ -62,6 +63,20 @@ function readBody(req: IncomingMessage, maxBytes: number): Promise<string | null
   });
 }
 
+/**
+ * IP del cliente para el límite por minuto. Las primeras entradas de X-Forwarded-For las puede escribir
+ * cualquiera; solo son fiables las que añadieron los proxies propios, contando desde la derecha.
+ */
+export function clientAddress(req: IncomingMessage, trustedProxies: number): string {
+  const socket = req.socket.remoteAddress || "unknown";
+  if (trustedProxies < 1) return socket;
+  const hops = String(req.headers["x-forwarded-for"] ?? "")
+    .split(",")
+    .map((hop) => hop.trim())
+    .filter(Boolean);
+  return hops[hops.length - trustedProxies] || socket;
+}
+
 function sendJson(res: ServerResponse, status: number, body: object) {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(body));
@@ -88,8 +103,7 @@ export function createApp(options: AppOptions) {
     if (req.method !== "POST" || req.url !== "/compile") return sendJson(res, 404, { error: "not_found" });
     if (origin && !options.allowedOrigins.includes(origin)) return sendJson(res, 403, { error: "origin_not_allowed" });
 
-    const forwarded = options.trustProxy ? String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim() : "";
-    const client = forwarded || req.socket.remoteAddress || "unknown";
+    const client = clientAddress(req, options.trustProxy);
     if (!allowRate(client)) return sendJson(res, 429, { error: "rate_limited" });
 
     const raw = await readBody(req, LIMITS.codeBytes * 2);

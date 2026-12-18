@@ -11,7 +11,8 @@
     "dev:compiler": "pnpm --filter compiler dev",
     "build": "pnpm --filter web build",
     "test": "pnpm --filter web test && pnpm --filter compiler test",
-    "compiler:image": "docker build -t constela/soroban-sandbox:30.0.1 compiler/sandbox",
+    "compiler:image": "docker build --target sandbox -t constela/soroban-sandbox:30.0.1 compiler",
+    "compiler:service": "docker build --target service -t constela/compiler:30.0.1 compiler",
     "test:contracts": "node scripts/test-contracts.mjs"
   },
   "engines": { "node": ">=22.18" }

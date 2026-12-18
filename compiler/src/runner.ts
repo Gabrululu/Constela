@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
 import { randomUUID } from "node:crypto";
 
 export const WASM_START = "<<<CONSTELA_WASM_START>>>";
@@ -71,39 +71,84 @@ export function createOutputParser(emit: (event: BuildEvent) => void) {
   };
 }
 
+type ProcessSpec = {
+  command: string;
+  args: string[];
+  options?: SpawnOptions;
+  /** Cómo detener la compilación si supera el tiempo límite. */
+  kill: (child: ChildProcess) => void;
+  timeoutMs?: number;
+};
+
+/** Envía el código por stdin, transmite los logs y devuelve el WASM si el proceso termina bien. */
+function runProcess(code: string, emit: (event: BuildEvent) => void, spec: ProcessSpec): Promise<void> {
+  return new Promise((resolve) => {
+    const child = spawn(spec.command, spec.args, { ...spec.options, stdio: ["pipe", "pipe", "pipe"] });
+    const parser = createOutputParser(emit);
+    let timedOut = false;
+    let settled = false;
+
+    const finish = (event: BuildEvent) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      emit(event);
+      resolve();
+    };
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      spec.kill(child);
+    }, spec.timeoutMs ?? LIMITS.timeoutMs);
+
+    child.stdout?.setEncoding("utf8").on("data", (chunk: string) => parser.push(chunk));
+    child.stderr?.setEncoding("utf8").on("data", (chunk: string) => parser.push(chunk));
+    child.stdin?.on("error", () => {});
+    child.stdin?.end(code);
+
+    child.on("error", () => finish({ type: "done", ok: false, reason: "unavailable" }));
+    child.on("close", (exitCode) => {
+      const wasm = parser.finish();
+      if (timedOut) return finish({ type: "done", ok: false, reason: "timeout" });
+      if (exitCode === 0 && wasm) return finish({ type: "done", ok: true, wasm });
+      finish({ type: "done", ok: false, reason: "failed" });
+    });
+  });
+}
+
+/** Cada compilación en un contenedor nuevo. Para local y para un servidor propio con Docker. */
 export function dockerRunner(image: string): Runner {
+  return (code, emit) => {
+    const name = `constela-build-${randomUUID()}`;
+    return runProcess(code, emit, {
+      command: "docker",
+      args: dockerArgs(image, name),
+      kill: () => void spawn("docker", ["kill", name], { stdio: "ignore" }).on("error", () => {}),
+    });
+  };
+}
+
+export type LocalRunnerOptions = { command?: string; args?: string[]; cwd?: string; timeoutMs?: number };
+
+/**
+ * Compila en este mismo contenedor, sin Docker: es el modo para Cloud Run, donde la plataforma aísla
+ * cada instancia. Usa una sola carpeta de trabajo, así que el servidor lo combina con una compilación a la vez.
+ */
+export function localRunner({ command = "/usr/local/bin/compile.sh", args = ["build"], cwd = "/build", timeoutMs }: LocalRunnerOptions = {}): Runner {
   return (code, emit) =>
-    new Promise((resolve) => {
-      const name = `constela-build-${randomUUID()}`;
-      const child = spawn("docker", dockerArgs(image, name), { stdio: ["pipe", "pipe", "pipe"] });
-      const parser = createOutputParser(emit);
-      let timedOut = false;
-      let settled = false;
-
-      const finish = (event: BuildEvent) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        emit(event);
-        resolve();
-      };
-
-      const timer = setTimeout(() => {
-        timedOut = true;
-        spawn("docker", ["kill", name], { stdio: "ignore" }).on("error", () => {});
-      }, LIMITS.timeoutMs);
-
-      child.stdout.setEncoding("utf8").on("data", (chunk: string) => parser.push(chunk));
-      child.stderr.setEncoding("utf8").on("data", (chunk: string) => parser.push(chunk));
-      child.stdin.on("error", () => {});
-      child.stdin.end(code);
-
-      child.on("error", () => finish({ type: "done", ok: false, reason: "unavailable" }));
-      child.on("close", (exitCode) => {
-        const wasm = parser.finish();
-        if (timedOut) return finish({ type: "done", ok: false, reason: "timeout" });
-        if (exitCode === 0 && wasm) return finish({ type: "done", ok: true, wasm });
-        finish({ type: "done", ok: false, reason: "failed" });
-      });
+    runProcess(code, emit, {
+      command,
+      args,
+      timeoutMs,
+      // Grupo propio para poder detener también cargo y rustc, no solo el script.
+      options: { cwd, detached: process.platform !== "win32" },
+      kill: (child) => {
+        try {
+          if (process.platform !== "win32" && child.pid) process.kill(-child.pid, "SIGKILL");
+          else child.kill("SIGKILL");
+        } catch {
+          child.kill("SIGKILL");
+        }
+      },
     });
 }
