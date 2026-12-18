@@ -353,13 +353,13 @@ export const TEMPLATES: Template[] = [
       es: {
         name: "Hola, Soroban",
         description: "Tu primer contrato inteligente",
-        tip: "Compila, despliega y llama a hello desde la pestaña Contratos.",
+        tip: "Compila, despliega y llama a hello desde el panel Contratos.",
         tokens: { intro: "Tu primer contrato: recibe un nombre y devuelve un saludo.", hello_doc: "Devuelve el saludo y el nombre recibido.", greeting: "Hola" },
       },
       "pt-BR": {
         name: "Olá, Soroban",
         description: "Seu primeiro contrato inteligente",
-        tip: "Compile, implante e chame hello na aba Contratos.",
+        tip: "Compile, implante e chame hello no painel Contratos.",
         tokens: { intro: "Seu primeiro contrato: recebe um nome e devolve uma saudação.", hello_doc: "Devolve a saudação e o nome recebido.", greeting: "Olá" },
       },
     },

@@ -34,9 +34,8 @@ export function ContractsTab() {
   }, [activeContract]);
 
   return (
-    <div className="scrollbar-thin h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-2xl flex-col gap-5 p-5">
-        <h2 className="font-serif text-2xl">{t("title")}</h2>
+    <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
+      <div className="flex flex-col gap-5 p-4">
         <div className="flex gap-1 border-b border-line">
           {(["deploy", "interact"] as const).map((id) => (
             <button

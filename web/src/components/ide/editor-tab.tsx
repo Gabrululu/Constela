@@ -1,7 +1,7 @@
 "use client";
 
 import Editor, { loader, type BeforeMount } from "@monaco-editor/react";
-import { ArrowRight, Download, Hammer, Lightbulb, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Download, FileCode2, FileText, Hammer, Lightbulb, Play, RotateCcw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { compileContract } from "@/lib/compiler";
@@ -9,6 +9,8 @@ import type { AppLocale, CountryId } from "@/lib/countries";
 import { buildSandboxDocument, loadSdkSource } from "@/lib/sandbox";
 import { useIde, type LogLevel } from "@/store/ide";
 import { getTemplate, renderTemplate, TEMPLATES } from "@/templates/catalog";
+import { GithubDialog, GithubMark } from "./github-dialog";
+import { templateFileName } from "./templates-panel";
 import { Button } from "./ui";
 import { useReportError, useSigner } from "./use-actions";
 
@@ -55,18 +57,32 @@ export function EditorTab({ country, onRan }: { country: CountryId; onRan: () =>
   const wallet = useIde((state) => state.wallet);
   const compiled = useIde((state) => state.compiled);
   const setCompiled = useIde((state) => state.setCompiled);
-  const setTab = useIde((state) => state.setTab);
+  const showView = useIde((state) => state.showView);
   const report = useReportError();
   const sign = useSigner();
   const [running, setRunning] = useState(false);
+  const [githubOpen, setGithubOpen] = useState(false);
   const stopRun = useRef<(() => void) | null>(null);
 
   const template = getTemplate(templateId) ?? TEMPLATES[0];
   const view = useMemo(() => renderTemplate(template, locale, country), [template, locale, country]);
   const code = draft ?? view.code;
   const isRust = template.language === "rust";
+  const fileName = templateFileName(template.id, template.language);
+  const FileIcon = isRust ? FileCode2 : FileText;
 
   useEffect(() => () => stopRun.current?.(), []);
+
+  // Al volver de GitHub se reabre el panel y se quita el aviso de la URL.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get("github");
+    if (!result) return;
+    url.searchParams.delete("github");
+    window.history.replaceState(null, "", url);
+    if (result === "error") log("warning", t("githubError"));
+    setGithubOpen(true);
+  }, [log, t]);
 
   const run = useCallback(async () => {
     setRunning(true);
@@ -161,39 +177,63 @@ export function EditorTab({ country, onRan }: { country: CountryId; onRan: () =>
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <h2 className="min-w-0 flex-1 truncate font-medium">{view.name}</h2>
-        {draft !== undefined && (
-          <Button
-            variant="ghost"
-            title={t("reset")}
-            onClick={() => {
-              if (window.confirm(t("resetConfirm"))) clearDraft(template.id);
-            }}
+      <div className="flex h-9 shrink-0 items-stretch border-b border-line bg-surface">
+        <div className="flex items-center gap-1 border-r border-line px-2">
+          <Button variant="primary" className="!px-2.5 !py-1 text-[13px]" disabled={running} onClick={isRust ? compile : run}>
+            {isRust ? <Hammer aria-hidden strokeWidth={1.75} className="h-3.5 w-3.5" /> : <Play aria-hidden strokeWidth={1.75} className="h-3.5 w-3.5" />}
+            {isRust ? (running ? t("compiling") : t("compile")) : running ? t("running") : t("run")}
+          </Button>
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto">
+          <div
+            title={view.name}
+            className="flex min-w-0 items-center gap-2 border-r border-line bg-ink px-3 text-[13px] shadow-[inset_0_2px_0_var(--color-gold)]"
           >
-            <RotateCcw aria-hidden strokeWidth={1.5} className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("reset")}</span>
+            <FileIcon aria-hidden strokeWidth={1.5} className={`h-4 w-4 shrink-0 ${isRust ? "text-[#f0a46a]" : "text-gold"}`} />
+            <span className="truncate font-mono text-snow">{fileName}</span>
+            {draft !== undefined && <span aria-label={t("edited")} title={t("edited")} className="h-2 w-2 shrink-0 rounded-full bg-sand" />}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5 px-1.5">
+          {draft !== undefined && (
+            <Button
+              variant="ghost"
+              className="!px-2 !py-1"
+              aria-label={t("reset")}
+              title={t("reset")}
+              onClick={() => {
+                if (window.confirm(t("resetConfirm"))) clearDraft(template.id);
+              }}
+            >
+              <RotateCcw aria-hidden strokeWidth={1.5} className="h-4 w-4" />
+            </Button>
+          )}
+          <Button variant="ghost" className="!px-2 !py-1" onClick={download} aria-label={t("download")} title={t("download")}>
+            <Download aria-hidden strokeWidth={1.5} className="h-4 w-4" />
           </Button>
-        )}
-        <Button variant="ghost" onClick={download} title={t("download")}>
-          <Download aria-hidden strokeWidth={1.5} className="h-4 w-4" />
-          <span className="hidden sm:inline">{t("download")}</span>
-        </Button>
-        {isRust && compiled && (
-          <Button onClick={() => setTab("contracts")}>
-            {t("goDeploy")}
-            <ArrowRight aria-hidden className="h-4 w-4" />
+          <Button variant="ghost" className="!px-2 !py-1 text-[13px]" onClick={() => setGithubOpen(true)} title={t("github")}>
+            <GithubMark className="h-4 w-4" />
+            <span className="hidden xl:inline">{t("github")}</span>
           </Button>
-        )}
-        <Button variant="primary" disabled={running} onClick={isRust ? compile : run}>
-          {isRust ? <Hammer aria-hidden strokeWidth={1.5} className="h-4 w-4" /> : <Play aria-hidden strokeWidth={1.5} className="h-4 w-4" />}
-          {isRust ? (running ? t("compiling") : t("compile")) : running ? t("running") : t("run")}
-        </Button>
+          {isRust && compiled && (
+            <Button className="!px-2.5 !py-1 text-[13px]" onClick={() => showView("contracts")}>
+              {t("goDeploy")}
+              <ArrowRight aria-hidden className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
       </div>
 
-      <p className="flex shrink-0 items-start gap-2 border-b border-line bg-surface px-3 py-2 text-sm text-sand">
-        <Lightbulb aria-hidden strokeWidth={1.5} className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-        {view.tip}
+      <GithubDialog open={githubOpen} onClose={() => setGithubOpen(false)} project={{ template, code, title: view.name }} />
+
+      <h2 className="sr-only">{view.name}</h2>
+      <p className="flex shrink-0 items-start gap-2 border-b border-line bg-ink px-3 py-1.5 text-[13px] text-sand">
+        <Lightbulb aria-hidden strokeWidth={1.5} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
+        <span>
+          <span className="font-medium text-snow">{view.name}.</span> {view.tip}
+        </span>
       </p>
 
       <div className="min-h-0 flex-1">

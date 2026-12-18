@@ -7,13 +7,19 @@ import type { WalletKind } from "@/lib/wallet";
 
 export type LogLevel = "info" | "success" | "warning" | "error" | "system" | "hint";
 export type LogEntry = { id: number; time: string; level: LogLevel; message: string; href?: string };
-export type IdeTab = "editor" | "transactions" | "contracts" | "explorer";
+/** Vista del panel lateral. El editor siempre queda visible al centro. */
+export type SideView = "files" | "contracts" | "transactions" | "explorer";
 export type SavedContract = { id: string; name: string; savedAt: string };
 export type Compiled = { wasm: Uint8Array; name: string };
 export type Wallet = { kind: WalletKind; publicKey: string } | null;
 
 type IdeState = {
-  tab: IdeTab;
+  view: SideView;
+  sideOpen: boolean;
+  accountOpen: boolean;
+  consoleOpen: boolean;
+  sideWidth: number;
+  consoleHeight: number;
   templateId: string;
   country: CountryId | null;
   drafts: Record<string, string>;
@@ -22,7 +28,10 @@ type IdeState = {
   compiled: Compiled | null;
   contracts: SavedContract[];
   activeContract: string | null;
-  setTab: (tab: IdeTab) => void;
+  /** Abre la vista; si ya estaba abierta, cierra el panel, como en un IDE. */
+  toggleView: (view: SideView) => void;
+  showView: (view: SideView) => void;
+  setLayout: (layout: Partial<Pick<IdeState, "sideOpen" | "accountOpen" | "consoleOpen" | "sideWidth" | "consoleHeight">>) => void;
   setTemplate: (id: string) => void;
   setCountry: (country: CountryId) => void;
   setDraft: (id: string, code: string) => void;
@@ -42,7 +51,12 @@ const MAX_LOGS = 500;
 export const useIde = create<IdeState>()(
   persist(
     (set) => ({
-      tab: "editor",
+      view: "files",
+      sideOpen: true,
+      accountOpen: true,
+      consoleOpen: true,
+      sideWidth: 300,
+      consoleHeight: 224,
       templateId: "first-account",
       country: null,
       drafts: {},
@@ -51,8 +65,10 @@ export const useIde = create<IdeState>()(
       compiled: null,
       contracts: [],
       activeContract: null,
-      setTab: (tab) => set({ tab }),
-      setTemplate: (templateId) => set({ templateId, tab: "editor" }),
+      toggleView: (view) => set((state) => (state.view === view && state.sideOpen ? { sideOpen: false } : { view, sideOpen: true })),
+      showView: (view) => set({ view, sideOpen: true }),
+      setLayout: (layout) => set(layout),
+      setTemplate: (templateId) => set({ templateId }),
       setCountry: (country) => set({ country }),
       setDraft: (id, code) => set((state) => ({ drafts: { ...state.drafts, [id]: code } })),
       clearDraft: (id) =>
@@ -81,6 +97,12 @@ export const useIde = create<IdeState>()(
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state) => ({
+        view: state.view,
+        sideOpen: state.sideOpen,
+        accountOpen: state.accountOpen,
+        consoleOpen: state.consoleOpen,
+        sideWidth: state.sideWidth,
+        consoleHeight: state.consoleHeight,
         templateId: state.templateId,
         country: state.country,
         drafts: state.drafts,

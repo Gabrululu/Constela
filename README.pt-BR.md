@@ -6,6 +6,8 @@ IDE aberto no navegador para aprender a construir na Stellar, em espanhol e port
 
 > Built on Stellar. Este é um software independente, não afiliado, patrocinado nem endossado pela Stellar Development Foundation.
 
+**Experimente em [constela-ide.vercel.app](https://constela-ide.vercel.app).**
+
 **Funciona apenas na testnet.** A mainnet está desativada de propósito: o dinheiro é de teste e não tem valor.
 
 ![Página inicial do Constela com o mapa das Américas](screenshots/landing-pt-BR.png)
@@ -19,21 +21,19 @@ IDE aberto no navegador para aprender a construir na Stellar, em espanhol e port
 - **Console que explica os erros** no idioma de cada pessoa e diz o que fazer.
 - **Contratos em Rust:** compila em um contêiner isolado, implanta com um formulário para o construtor e usa cada função com formulários gerados a partir do contrato.
 - **Construtor de transações e explorador** para trabalhar sem escrever código.
+- **Leve seu código para o GitHub:** baixe um projeto pronto para compilar e enviar, ou salve como Gist com um clique.
 
 ## Estado do projeto
 
-Versão inicial, em desenvolvimento. Ainda não há uma instância pública: por enquanto é usado localmente.
+Versão inicial, em desenvolvimento. Há uma instância pública em [constela-ide.vercel.app](https://constela-ide.vercel.app): a web está na Vercel e o compilador no Google Cloud Run.
 
 | Área | Estado |
 | --- | --- |
 | Conta de prática, modelos, transações e explorador | Testados na testnet |
-| Compilar, implantar e usar contratos | Testados na testnet com o compilador local |
-| Carteiras externas | Integradas, mas sem teste com uma extensão real |
-| Implantação em produção | Sem teste |
+| Compilar, implantar e usar contratos | Testados na testnet localmente; na instância pública, só a compilação |
+| Implantação em produção | Publicada na Vercel e no Cloud Run |
 | Nomes locais da poupança rotativa | Argentina, Costa Rica e Chile usam um termo genérico até a validação |
 | Mainnet | Desativada: o código não inclui nenhuma URL nem passphrase da mainnet |
-
-O `pnpm audit` aponta vulnerabilidades em dependências, principalmente as que vêm com o kit de carteiras e o Monaco. Elas precisam ser revisadas antes de abrir uma instância pública.
 
 ## Começar localmente
 

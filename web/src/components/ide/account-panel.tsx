@@ -99,8 +99,7 @@ export function AccountPanel() {
   };
 
   return (
-    <div className="scrollbar-thin flex h-full flex-col gap-5 overflow-y-auto p-4">
-      <h2 className="font-serif text-lg">{t("title")}</h2>
+    <div className="scrollbar-thin flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
 
       {!wallet ? (
         <div className="flex flex-col gap-3">

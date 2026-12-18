@@ -122,14 +122,11 @@ export function TransactionsTab() {
   const issuerHint = t("fields.destinationHint");
 
   return (
-    <div className="scrollbar-thin h-full overflow-y-auto">
-      <div className="mx-auto flex max-w-2xl flex-col gap-5 p-5">
-        <div>
-          <h2 className="font-serif text-2xl">{t("title")}</h2>
-          <p className="text-sm text-muted">{t("lead")}</p>
-        </div>
+    <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
+      <div className="flex flex-col gap-5 p-4">
+        <p className="text-sm text-muted">{t("lead")}</p>
 
-        <div role="radiogroup" aria-label={t("title")} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div role="radiogroup" aria-label={t("title")} className="grid grid-cols-2 gap-2">
           {OPS.map((id) => (
             <button
               key={id}

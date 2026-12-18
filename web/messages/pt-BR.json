@@ -3,6 +3,42 @@
     "title": "Constela: aprenda a construir na Stellar, no seu idioma",
     "description": "IDE aberta no navegador para iniciantes e oficinas na América Latina. Sem instalar nada e com casos reais da região."
   },
+  "github": {
+    "title": "Levar seu código para o GitHub",
+    "close": "Fechar",
+    "zip": {
+      "title": "Baixar o projeto",
+      "rust": "Um projeto Soroban pronto para compilar, testar e enviar ao GitHub: Cargo.toml, seu contrato, os testes e um README com os comandos.",
+      "js": "Um projeto Node.js pronto para executar e enviar ao GitHub: seu código, package.json e um README com os passos.",
+      "download": "Baixar {file}"
+    },
+    "guide": {
+      "title": "Como enviar para um repositório",
+      "unzip": "Descompacte o arquivo e abra um terminal nessa pasta.",
+      "create": "Crie um repositório vazio em",
+      "push": "Copie estes comandos um por um:",
+      "message": "Primeiro commit",
+      "user": "SEU_USUARIO"
+    },
+    "gist": {
+      "title": "Salvar como Gist",
+      "body": "Envia o arquivo para a sua conta do GitHub e gera um link para compartilhar, por exemplo em um workshop.",
+      "connect": "Conectar com o GitHub",
+      "scope": "Só pedimos permissão para criar Gists. O Constela não pode ver nem alterar seus repositórios.",
+      "connectedAs": "Conta conectada",
+      "disconnect": "Desconectar",
+      "public": "Gist público",
+      "publicHint": "Se não marcar, ele é secreto: não aparece no seu perfil, mas quem tiver o link pode ver.",
+      "save": "Salvar como Gist",
+      "saving": "Salvando…",
+      "saved": "Pronto. Este é o link do seu Gist:",
+      "open": "Abrir no GitHub"
+    },
+    "errors": {
+      "session": "Sua sessão do GitHub terminou. Conecte-se de novo.",
+      "generic": "O GitHub não respondeu como esperado. Tente novamente em instantes."
+    }
+  },
   "common": {
     "copy": "Copiar",
     "copied": "Copiado",
@@ -42,22 +78,31 @@
     "network": { "testnet": "Testnet", "mainnet": "Mainnet", "mainnetSoon": "A mainnet ainda não está habilitada" },
     "country": "País dos exemplos",
     "language": "Idioma",
-    "home": "Início"
+    "home": "Início",
+    "activity": "Ferramentas",
+    "toggleAccount": "Mostrar ou ocultar a conta",
+    "resizeSide": "Mudar a largura do painel",
+    "resizeConsole": "Mudar a altura do console",
+    "status": { "noAccount": "Sem conta", "rust": "Rust · soroban-sdk 29", "javascript": "JavaScript · stellar-sdk 17" }
   },
   "templates": {
     "title": "Modelos",
     "hint": "Escolha um para abrir no editor",
     "categories": { "start": "Primeiros passos", "latam": "Casos da região", "contracts": "Contratos em Rust" },
-    "needsAccount": "Requer conta"
+    "needsAccount": "Requer conta",
+    "edited": "Modificado: difere do modelo original"
   },
   "editor": {
+    "edited": "Com alterações",
     "run": "Executar",
     "running": "Executando…",
     "compile": "Compilar",
     "compiling": "Compilando…",
     "reset": "Restaurar",
     "resetConfirm": "Descartar suas alterações neste modelo?",
-    "download": "Baixar",
+    "download": "Baixar arquivo",
+    "github": "GitHub",
+    "githubError": "Não foi possível conectar com o GitHub. Tente novamente.",
     "goDeploy": "Ir para implantar",
     "started": "Executando {name}…",
     "finished": "Execução concluída.",

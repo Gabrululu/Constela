@@ -8,6 +8,8 @@ IDE abierto en el navegador para aprender a construir en Stellar, en español y 
 >
 > *Este é um software independente, não afiliado, patrocinado nem endossado pela Stellar Development Foundation.*
 
+**Pruébalo en [constela-ide.vercel.app](https://constela-ide.vercel.app).**
+
 **Solo funciona en testnet.** Mainnet está desactivada a propósito: el dinero es de prueba y no tiene valor.
 
 ![Página de inicio de Constela con el mapa de América](screenshots/landing-es.png)
@@ -21,21 +23,19 @@ IDE abierto en el navegador para aprender a construir en Stellar, en español y 
 - **Consola que explica los errores** en el idioma de cada persona y dice qué hacer.
 - **Contratos en Rust:** compila en un contenedor aislado, despliega con un formulario para el constructor y usa cada función con formularios generados desde el contrato.
 - **Constructor de transacciones y explorador** para trabajar sin escribir código.
+- **Lleva tu código a GitHub:** descarga un proyecto listo para compilar y subir, o guárdalo como Gist con un clic.
 
 ## Estado del proyecto
 
-Versión inicial, en desarrollo. Todavía no hay una instancia pública: por ahora se usa en local.
+Versión inicial, en desarrollo. Hay una instancia pública en [constela-ide.vercel.app](https://constela-ide.vercel.app): la web está en Vercel y el compilador en Google Cloud Run.
 
 | Área | Estado |
 | --- | --- |
 | Cuenta de práctica, plantillas, transacciones y explorador | Probados en testnet |
-| Compilar, desplegar y usar contratos | Probados en testnet con el compilador en local |
-| Wallets externas | Integradas, pero sin probar con una extensión real |
-| Despliegue en producción | Sin probar |
+| Compilar, desplegar y usar contratos | Probados en testnet en local; en la instancia pública, solo la compilación |
+| Despliegue en producción | Publicado en Vercel y Cloud Run |
 | Nombres locales del ahorro rotativo | Argentina, Costa Rica y Chile usan un término genérico hasta validarlo |
 | Mainnet | Desactivada: el código no incluye ninguna URL ni passphrase de mainnet |
-
-`pnpm audit` reporta vulnerabilidades en dependencias, sobre todo las que traen el kit de wallets y Monaco. Están pendientes de revisar antes de abrir una instancia pública.
 
 ## Empezar en local
 
@@ -84,7 +84,7 @@ La segunda corre las pruebas de cada contrato dentro de la imagen de Docker, as�
 
 ## Despliegue
 
-Son dos servicios. Esta guía describe lo que pide el código; aún no se ha probado en un servidor real.
+Son dos servicios: la aplicación web y el compilador. La instancia pública usa Vercel para la web y Cloud Run para el compilador.
 
 ### Aplicación web
 
@@ -104,6 +104,22 @@ pnpm --filter web start
 | `NEXT_PUBLIC_SITE_URL` | URL pública de la aplicación, sin barra final. Sin ella, la imagen de vista previa no carga al compartir el enlace. | `http://localhost:3000` |
 
 Ambas se fijan al construir: si cambian, hay que volver a ejecutar `pnpm build`.
+
+#### Guardar como Gist (opcional)
+
+Sin estas variables, el IDE solo ofrece descargar el proyecto. Con ellas aparece **Guardar como Gist**:
+
+1. En GitHub, ve a Settings → Developer settings → OAuth Apps → New OAuth App.
+2. En **Authorization callback URL** pon `https://tu-web.com/api/github/callback`. Para probar en local, crea otra app con `http://localhost:3000/api/github/callback`.
+3. Copia el Client ID, genera un Client Secret y define las variables en tu hosting (en Vercel, Settings → Environment Variables):
+
+| Variable | Para qué sirve |
+| --- | --- |
+| `GITHUB_CLIENT_ID` | Client ID de la OAuth App |
+| `GITHUB_CLIENT_SECRET` | Client Secret de la OAuth App. Nunca va al navegador. |
+| `SESSION_SECRET` | Al menos 32 caracteres aleatorios para cifrar la sesión. Genera uno con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. |
+
+Constela solo pide el permiso `gist`: no puede ver ni cambiar repositorios. El token queda cifrado en una cookie `httpOnly` que el código del navegador no puede leer, dura 8 horas y se revoca en GitHub al desconectarse.
 
 ### Compilador
 
@@ -229,7 +245,6 @@ No se aceptan cambios que activen mainnet.
 3. Corre `pnpm test`. Las pruebas revisan que no queden tokens `{{...}}` sin reemplazar en ningún idioma ni país.
 
 Los nombres locales del ahorro rotativo están en `web/src/lib/countries.ts`.
-
 
 ## Licencia
 
